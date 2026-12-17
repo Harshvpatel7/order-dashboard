@@ -51,11 +51,18 @@ describe("GET /api/orders", () => {
 
 describe("demo seeding switch", () => {
   it("leaves a new database empty when SEED_DEMO_DATA=false", async () => {
-    const { default: Database } = await import("better-sqlite3");
-    const { initDb } = await import("@/lib/db");
-    const { listTenants } = await import("@/lib/queries");
-    const db = new Database(":memory:");
-    initDb(db);
-    expect(listTenants(db)).toHaveLength(0);
+    const { vi } = await import("vitest");
+    vi.resetModules();
+    const prev = { path: process.env.DATABASE_PATH, seed: process.env.SEED_DEMO_DATA };
+    process.env.DATABASE_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "od-empty-")), "e.db");
+    process.env.SEED_DEMO_DATA = "false";
+    try {
+      const { getDb } = await import("@/lib/db");
+      const { listTenants } = await import("@/lib/queries");
+      expect(listTenants(getDb())).toHaveLength(0);
+    } finally {
+      process.env.DATABASE_PATH = prev.path;
+      if (prev.seed === undefined) delete process.env.SEED_DEMO_DATA; else process.env.SEED_DEMO_DATA = prev.seed;
+    }
   });
 });

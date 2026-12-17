@@ -99,4 +99,4 @@ SQLite keeps the MVP free and zero-setup. The SQL in `schema.ts` and `queries.ts
 
 ## Testing
 
-`npm test` runs 21 tests: seed determinism, KPI maths, tenant isolation, filters (including rejection of invalid or malicious filter values), pagination limits and the API status codes. CI (`.github/workflows/ci.yml`) runs type check, tests and build on every PR.
+`npm test` runs 22 tests: seed determinism, KPI maths, tenant isolation, filters (including rejection of invalid or malicious filter values), pagination limits and the API status codes. CI (`.github/workflows/ci.yml`) runs type check, tests and build on every PR.
