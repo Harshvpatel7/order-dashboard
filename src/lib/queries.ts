@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { DatabaseSync, SQLInputValue } from "node:sqlite";
 
 /**
  * All dashboard reads live here. Every function takes a tenantId and filters on it,
@@ -24,7 +24,7 @@ function bounds({ days, now = new Date() }: Range) {
 
 export type Tenant = { id: number; name: string };
 
-export function listTenants(db: Database.Database): Tenant[] {
+export function listTenants(db: DatabaseSync): Tenant[] {
   return db.prepare("SELECT id, name FROM tenants ORDER BY id").all() as Tenant[];
 }
 
@@ -43,7 +43,7 @@ export type Summary = {
   mismatches: number;
 };
 
-export function getSummary(db: Database.Database, tenantId: number, range: Range): Summary {
+export function getSummary(db: DatabaseSync, tenantId: number, range: Range): Summary {
   const { fromIso, fromDay } = bounds(range);
 
   const o = db
@@ -108,7 +108,7 @@ export function getSummary(db: Database.Database, tenantId: number, range: Range
 
 export type DailyPoint = { date: string; orders: number; revenue: number; adSpend: number };
 
-export function getDailySeries(db: Database.Database, tenantId: number, range: Range): DailyPoint[] {
+export function getDailySeries(db: DatabaseSync, tenantId: number, range: Range): DailyPoint[] {
   const { fromMs, fromDay, nowMs } = bounds(range);
   const orders = db
     .prepare(
@@ -133,7 +133,7 @@ export function getDailySeries(db: Database.Database, tenantId: number, range: R
   return out;
 }
 
-export function getStatusBreakdown(db: Database.Database, tenantId: number, range: Range) {
+export function getStatusBreakdown(db: DatabaseSync, tenantId: number, range: Range) {
   const { fromIso } = bounds(range);
   return db
     .prepare(
@@ -145,7 +145,7 @@ export function getStatusBreakdown(db: Database.Database, tenantId: number, rang
 export type CampaignRow = { campaign: string; spend: number; revenue: number; orders: number; roas: number };
 
 /** Joins ad spend to orders through the UTM campaign name. */
-export function getCampaigns(db: Database.Database, tenantId: number, range: Range): CampaignRow[] {
+export function getCampaigns(db: DatabaseSync, tenantId: number, range: Range): CampaignRow[] {
   const { fromIso, fromDay } = bounds(range);
   const spend = db
     .prepare(
@@ -197,9 +197,9 @@ export type OrderRow = {
 const STATUSES = ["placed", "paid", "shipped", "delivered", "rto", "cancelled"];
 const METHODS = ["prepaid", "cod"];
 
-export function listOrders(db: Database.Database, tenantId: number, f: OrderFilters = {}) {
+export function listOrders(db: DatabaseSync, tenantId: number, f: OrderFilters = {}) {
   const where = ["o.tenant_id = @tenantId"];
-  const params: Record<string, unknown> = { tenantId };
+  const params: Record<string, SQLInputValue> = { tenantId };
   if (f.status && STATUSES.includes(f.status)) { where.push("o.status = @status"); params.status = f.status; }
   if (f.method && METHODS.includes(f.method)) { where.push("o.payment_method = @method"); params.method = f.method; }
   if (f.q && f.q.trim()) {

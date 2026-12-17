@@ -1,14 +1,14 @@
-import Database from "better-sqlite3";
+import { DatabaseSync } from "node:sqlite";
 import { beforeAll, describe, expect, it } from "vitest";
 import { initDb } from "@/lib/db";
 import { seedDemoData } from "@/lib/seed";
 import { getCampaigns, getDailySeries, getStatusBreakdown, getSummary, listOrders, listTenants } from "@/lib/queries";
 
 const NOW = new Date("2026-12-17T06:00:00Z");
-let db: Database.Database;
+let db: DatabaseSync;
 
 beforeAll(() => {
-  db = new Database(":memory:");
+  db = new DatabaseSync(":memory:");
   initDb(db);
   seedDemoData(db, NOW);
 });
@@ -22,7 +22,7 @@ describe("seed", () => {
   });
 
   it("is deterministic for a fixed date", () => {
-    const other = new Database(":memory:");
+    const other = new DatabaseSync(":memory:");
     initDb(other);
     seedDemoData(other, NOW);
     const a = getSummary(db, 1, { days: 60, now: NOW });
