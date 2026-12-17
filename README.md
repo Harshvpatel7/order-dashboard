@@ -88,6 +88,7 @@ scripts/seed.ts   re-create the demo database
 2. **Auth and per-tenant credentials**: login with roles, encrypted API keys per client.
 3. **Production database**: move from SQLite to Postgres with row-level security (see below).
 4. **Self-serve onboarding** for new clients, and sync status per client.
+5. **WhatsApp automation** (order, COD, shipping and recovery messages): see the [design](docs/whatsapp-module.md).
 
 ## Moving to Postgres
 
