@@ -21,6 +21,7 @@ On first run the app creates `data/dashboard.db` and fills it with demo data for
 | `npm run build` / `npm start` | Production build and server |
 | `npm test` | Unit and API tests (Vitest) |
 | `npm run lint` | Type check (`tsc --noEmit`) |
+| `npm run smoke` | After a build: start the server and check every page and API route responds |
 | `npm run seed` | Delete and re-create the demo database |
 
 Configuration is in `.env.example` (`DATABASE_PATH`, `SEED_DEMO_DATA`). Set `SEED_DEMO_DATA=false` in production so an empty database is not filled with fake stores.
@@ -99,4 +100,4 @@ SQLite keeps the MVP free and zero-setup. The SQL in `schema.ts` and `queries.ts
 
 ## Testing
 
-`npm test` runs 22 tests: seed determinism, KPI maths, tenant isolation, filters (including rejection of invalid or malicious filter values), pagination limits and the API status codes. CI (`.github/workflows/ci.yml`) runs type check, tests and build on every PR.
+`npm test` runs 23 tests: seed determinism, KPI maths, tenant isolation, filters (including rejection of invalid or malicious filter values), pagination limits and the API status codes. CI (`.github/workflows/ci.yml`) runs type check, tests, build and the smoke test (which renders every page) on every PR.
