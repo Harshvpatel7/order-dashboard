@@ -23,7 +23,7 @@ On first run the app creates `data/dashboard.db` and fills it with demo data for
 | `npm run lint` | Type check (`tsc --noEmit`) |
 | `npm run seed` | Delete and re-create the demo database |
 
-Configuration is in `.env.example` (`DATABASE_PATH`).
+Configuration is in `.env.example` (`DATABASE_PATH`, `SEED_DEMO_DATA`). Set `SEED_DEMO_DATA=false` in production so an empty database is not filled with fake stores.
 
 ## What you get
 
@@ -74,6 +74,12 @@ scripts/seed.ts   re-create the demo database
 | ROAS | Revenue divided by ad spend in the range |
 | Payment mismatch | Captured Razorpay payment whose amount differs from the order total |
 | Campaign revenue | Orders matched to ad spend through the order's UTM campaign name |
+
+## Known limitations (MVP)
+
+- Daily charts group by **UTC date**. For Indian stores the day boundary is 5:30 hours off IST. Switch to IST bucketing when real data arrives.
+- The orders list assumes **one payment and one shipment per order**. The connectors must de-duplicate webhook retries (unique keys on the Razorpay payment id and the AWB) before this holds for real data.
+- No authentication, and tenant selection is a URL parameter. Auth comes before any real client data.
 
 ## Roadmap
 

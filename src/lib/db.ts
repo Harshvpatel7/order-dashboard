@@ -21,7 +21,8 @@ export function getDb(): Database.Database {
   db.pragma("journal_mode = WAL");
   initDb(db);
   const { n } = db.prepare("SELECT COUNT(*) AS n FROM tenants").get() as { n: number };
-  if (n === 0) seedDemoData(db);
+  // Demo data is only for development. Set SEED_DEMO_DATA=false in production.
+  if (n === 0 && process.env.SEED_DEMO_DATA !== "false") seedDemoData(db);
   cached = db;
   return db;
 }

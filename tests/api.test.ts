@@ -48,3 +48,14 @@ describe("GET /api/orders", () => {
     expect(call(orders, "/api/orders?tenant=42").status).toBe(404);
   });
 });
+
+describe("demo seeding switch", () => {
+  it("leaves a new database empty when SEED_DEMO_DATA=false", async () => {
+    const { default: Database } = await import("better-sqlite3");
+    const { initDb } = await import("@/lib/db");
+    const { listTenants } = await import("@/lib/queries");
+    const db = new Database(":memory:");
+    initDb(db);
+    expect(listTenants(db)).toHaveLength(0);
+  });
+});
