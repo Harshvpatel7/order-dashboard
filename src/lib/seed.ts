@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { DatabaseSync } from "node:sqlite";
 
 /** Deterministic PRNG so demo data (and tests) are reproducible. */
 function mulberry32(seed: number) {
@@ -27,7 +27,7 @@ const iso = (ms: number) => new Date(ms).toISOString();
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Fills an empty database with realistic fake data for the last 60 days. */
-export function seedDemoData(db: Database.Database, now: Date = new Date()): void {
+export function seedDemoData(db: DatabaseSync, now: Date = new Date()): void {
   const insTenant = db.prepare("INSERT INTO tenants (id, name) VALUES (?, ?)");
   const insOrder = db.prepare(
     `INSERT INTO orders (tenant_id, order_no, customer_name, city, total, payment_method, status, utm_source, utm_campaign, created_at)
@@ -45,7 +45,8 @@ export function seedDemoData(db: Database.Database, now: Date = new Date()): voi
     `INSERT INTO ad_spend_daily (tenant_id, date, campaign, spend, impressions, clicks) VALUES (?, ?, ?, ?, ?, ?)`,
   );
 
-  const run = db.transaction(() => {
+  db.exec("BEGIN");
+  try {
     TENANTS.forEach((t, idx) => {
       const tenantId = idx + 1;
       const rand = mulberry32(t.seed);
@@ -130,6 +131,9 @@ export function seedDemoData(db: Database.Database, now: Date = new Date()): voi
         }
       }
     });
-  });
-  run();
+  db.exec("COMMIT");
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
 }

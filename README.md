@@ -6,7 +6,7 @@ One dashboard for an online store's orders across **Shopify** (orders), **Razorp
 
 ## Quick start
 
-Requires Node 22+.
+Requires Node 22.13 or newer. No native add-ons: the database is Node's built-in `node:sqlite`, so `npm install` needs no compiler. Node 22 prints an "experimental" warning for it, which is expected.
 
 ```bash
 npm install
