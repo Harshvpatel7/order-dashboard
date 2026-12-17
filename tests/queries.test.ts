@@ -132,3 +132,23 @@ describe("listOrders", () => {
     expect(flagged.every((i) => i.paymentAmount !== i.total)).toBe(true);
   });
 });
+
+describe("serialisable results", () => {
+  // Regression: node:sqlite rows have a null prototype, which Next.js refuses to pass to client components.
+  const isPlain = (v: unknown): boolean => {
+    if (v === null || typeof v !== "object") return true;
+    const proto = Object.getPrototypeOf(v);
+    if (proto !== Object.prototype && proto !== Array.prototype) return false;
+    return Object.values(v).every(isPlain);
+  };
+
+  it("returns only plain objects from every query", () => {
+    const range = { days: 30, now: NOW };
+    expect(isPlain(listTenants(db))).toBe(true);
+    expect(isPlain(getSummary(db, 1, range))).toBe(true);
+    expect(isPlain(getDailySeries(db, 1, range))).toBe(true);
+    expect(isPlain(getStatusBreakdown(db, 1, range))).toBe(true);
+    expect(isPlain(getCampaigns(db, 1, range))).toBe(true);
+    expect(isPlain(listOrders(db, 1, { limit: 5 }))).toBe(true);
+  });
+});

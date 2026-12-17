@@ -22,10 +22,16 @@ function bounds({ days, now = new Date() }: Range) {
   return { fromIso: new Date(fromMs).toISOString(), fromDay: isoDay(fromMs), fromMs, nowMs: now.getTime() };
 }
 
+/**
+ * node:sqlite returns rows with a null prototype. React Server Components refuse to
+ * pass those to client components, so copy them into plain objects at the boundary.
+ */
+const plain = <T extends object>(rows: unknown[]): T[] => rows.map((r) => ({ ...(r as object) }) as T);
+
 export type Tenant = { id: number; name: string };
 
 export function listTenants(db: DatabaseSync): Tenant[] {
-  return db.prepare("SELECT id, name FROM tenants ORDER BY id").all() as Tenant[];
+  return plain<Tenant>(db.prepare("SELECT id, name FROM tenants ORDER BY id").all());
 }
 
 export type Summary = {
@@ -135,11 +141,13 @@ export function getDailySeries(db: DatabaseSync, tenantId: number, range: Range)
 
 export function getStatusBreakdown(db: DatabaseSync, tenantId: number, range: Range) {
   const { fromIso } = bounds(range);
-  return db
-    .prepare(
-      "SELECT status, COUNT(*) AS count FROM orders WHERE tenant_id = ? AND created_at >= ? GROUP BY status ORDER BY count DESC",
-    )
-    .all(tenantId, fromIso) as { status: string; count: number }[];
+  return plain<{ status: string; count: number }>(
+    db
+      .prepare(
+        "SELECT status, COUNT(*) AS count FROM orders WHERE tenant_id = ? AND created_at >= ? GROUP BY status ORDER BY count DESC",
+      )
+      .all(tenantId, fromIso),
+  );
 }
 
 export type CampaignRow = { campaign: string; spend: number; revenue: number; orders: number; roas: number };
